@@ -15,3 +15,33 @@ export function sortMedia(list) {
   const videos = list.filter((m) => m.type === "video");
   return [...images, ...videos];
 }
+
+function loadImageElement(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Couldn't read image file.")); };
+    img.src = url;
+  });
+}
+
+export async function resizeImageToWebp(file, maxWidth = 1920, quality = 0.8) {
+  const img = await loadImageElement(file);
+  const scale = Math.min(1, maxWidth / img.naturalWidth);
+  const width = Math.round(img.naturalWidth * scale);
+  const height = Math.round(img.naturalHeight * scale);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(img, 0, 0, width, height);
+
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Couldn't encode image."))), "image/webp", quality);
+  });
+
+  const name = file.name.replace(/\.[^.]+$/, "") + ".webp";
+  return new File([blob], name, { type: "image/webp" });
+}

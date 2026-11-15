@@ -3,20 +3,30 @@ import Field from "../../components/Field";
 import PillButton from "../../components/PillButton";
 import AmenityRow from "../../components/AmenityRow";
 import { inputCls } from "../../lib/inputCls";
-import { sortMedia } from "../../lib/utils";
+import { sortMedia, resizeImageToWebp } from "../../lib/utils";
 
 const MAX_AMENITIES = 5;
 
 export default function DetailsStep({ form, setForm, media, setMedia, onContinue, error }) {
   function update(key, value) { setForm((f) => ({ ...f, [key]: value })); }
-  function handleMediaUpload(e) {
+  async function handleMediaUpload(e) {
     const files = Array.from(e.target.files || []);
-    files.forEach((file) => {
-      const type = file.type.startsWith("video/") ? "video" : "image";
-      const src = URL.createObjectURL(file);
-      setMedia((prev) => sortMedia([...prev, { type, src, name: file.name, file }]));
-    });
     e.target.value = "";
+    for (const file of files) {
+      if (file.type.startsWith("video/")) {
+        const src = URL.createObjectURL(file);
+        setMedia((prev) => sortMedia([...prev, { type: "video", src, name: file.name, file }]));
+        continue;
+      }
+      try {
+        const resized = await resizeImageToWebp(file);
+        const src = URL.createObjectURL(resized);
+        setMedia((prev) => sortMedia([...prev, { type: "image", src, name: resized.name, file: resized }]));
+      } catch {
+        const src = URL.createObjectURL(file);
+        setMedia((prev) => sortMedia([...prev, { type: "image", src, name: file.name, file }]));
+      }
+    }
   }
   function removeMedia(i) { setMedia((m) => m.filter((_, idx) => idx !== i)); }
   const showBhk = form.type === "Villa" || form.type === "Flat";
