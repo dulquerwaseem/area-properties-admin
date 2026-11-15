@@ -7,15 +7,15 @@ import RequireAuth from "./components/RequireAuth";
 import ListingsPage from "./pages/ListingsPage";
 import WizardPage from "./pages/WizardPage";
 import LoginPage from "./pages/Login";
-import { SF, MOCK_LISTINGS } from "./lib/constants";
+import { SF } from "./lib/constants";
+import { createListing } from "./lib/listings";
 
 function AdminShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [listings, setListings] = useState(MOCK_LISTINGS);
   const navigate = useNavigate();
 
-  function handlePublish(newListing) {
-    setListings((prev) => [newListing, ...prev]);
+  async function handlePublish(listingData) {
+    await createListing(listingData);
     navigate("/listings");
   }
 
@@ -30,7 +30,7 @@ function AdminShell() {
         <div className="p-5 sm:p-8 max-w-6xl">
           <Routes>
             <Route path="/" element={<Navigate to="/listings" replace />} />
-            <Route path="/listings" element={<ListingsPage listings={listings} onAdd={() => navigate("/wizard")} />} />
+            <Route path="/listings" element={<ListingsPage onAdd={() => navigate("/wizard")} />} />
             <Route path="/wizard" element={<WizardPage onPublish={handlePublish} onCancel={() => navigate("/listings")} />} />
           </Routes>
         </div>

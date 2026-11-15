@@ -1,41 +1,71 @@
-import { MapPin, ImagePlus, X, Sparkles, Play } from "lucide-react";
+import { MapPin, ImagePlus, X, Plus, Play } from "lucide-react";
 import Field from "../../components/Field";
 import PillButton from "../../components/PillButton";
+import AmenityRow from "../../components/AmenityRow";
 import { inputCls } from "../../lib/inputCls";
 import { sortMedia } from "../../lib/utils";
 
-export default function DetailsStep({ form, setForm, media, setMedia, onGenerate, error }) {
+const MAX_AMENITIES = 5;
+
+export default function DetailsStep({ form, setForm, media, setMedia, onContinue, error }) {
   function update(key, value) { setForm((f) => ({ ...f, [key]: value })); }
   function handleMediaUpload(e) {
     const files = Array.from(e.target.files || []);
     files.forEach((file) => {
-      if (file.type.startsWith("video/")) {
-        const src = URL.createObjectURL(file);
-        setMedia((prev) => sortMedia([...prev, { type: "video", src, name: file.name }]));
-      } else {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          setMedia((prev) => sortMedia([...prev, { type: "image", src: ev.target.result, name: file.name }]));
-        };
-        reader.readAsDataURL(file);
-      }
+      const type = file.type.startsWith("video/") ? "video" : "image";
+      const src = URL.createObjectURL(file);
+      setMedia((prev) => sortMedia([...prev, { type, src, name: file.name, file }]));
     });
     e.target.value = "";
   }
   function removeMedia(i) { setMedia((m) => m.filter((_, idx) => idx !== i)); }
   const showBhk = form.type === "Villa" || form.type === "Flat";
 
+  function updateAmenity(i, next) {
+    setForm((f) => ({ ...f, amenities: f.amenities.map((a, idx) => (idx === i ? next : a)) }));
+  }
+  function addAmenity() {
+    if (form.amenities.length >= MAX_AMENITIES) return;
+    setForm((f) => ({ ...f, amenities: [...f.amenities, { icon: "", name: "", distance: "" }] }));
+  }
+  function removeAmenity(i) {
+    setForm((f) => ({ ...f, amenities: f.amenities.filter((_, idx) => idx !== i) }));
+  }
+
   return (
     <div className="max-w-2xl">
-      <Field label="Property location">
-        <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-neutral-50">
-          <MapPin className="w-4 h-4 text-neutral-400 shrink-0" />
-          <input value={form.locality} onChange={(e) => update("locality", e.target.value)} placeholder="e.g. Whitefield, Bengaluru" className="bg-transparent outline-none text-sm w-full" />
-        </div>
-        <div className="h-32 rounded-xl bg-neutral-100 mt-2 flex items-center justify-center text-neutral-400">
-          <MapPin className="w-6 h-6" />
-        </div>
+      <Field label="Headline">
+        <input
+          value={form.headline}
+          onChange={(e) => update("headline", e.target.value)}
+          placeholder="e.g. 30x40 BDA approved corner site in Yelahanka New Town"
+          className={inputCls}
+        />
       </Field>
+
+      <div className="mt-6">
+        <Field label="Description">
+          <textarea
+            value={form.description}
+            onChange={(e) => update("description", e.target.value)}
+            rows={4}
+            placeholder="Describe the property — location, condition, title status, anything a buyer should know."
+            className={`${inputCls} resize-none`}
+          />
+        </Field>
+      </div>
+
+      <div className="mt-6">
+        <Field label="Property location">
+          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-neutral-50">
+            <MapPin className="w-4 h-4 text-neutral-400 shrink-0" />
+            <input value={form.locality} onChange={(e) => update("locality", e.target.value)} placeholder="e.g. Whitefield, Bengaluru" className="bg-transparent outline-none text-sm w-full" />
+          </div>
+          <div className="h-32 rounded-xl bg-neutral-100 mt-2 flex items-center justify-center text-neutral-400">
+            <MapPin className="w-6 h-6" />
+          </div>
+        </Field>
+      </div>
 
       <div className="mt-6">
         <Field label="Photos & videos">
@@ -114,10 +144,34 @@ export default function DetailsStep({ form, setForm, media, setMedia, onGenerate
         </Field>
       </div>
 
+      <div className="mt-6">
+        <Field label={`Amenities (${form.amenities.length}/${MAX_AMENITIES})`}>
+          <div className="space-y-2">
+            {form.amenities.map((a, i) => (
+              <AmenityRow
+                key={i}
+                amenity={a}
+                onChange={(next) => updateAmenity(i, next)}
+                onRemove={() => removeAmenity(i)}
+              />
+            ))}
+          </div>
+          {form.amenities.length < MAX_AMENITIES && (
+            <button
+              type="button"
+              onClick={addAmenity}
+              className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-neutral-700 hover:text-neutral-900"
+            >
+              <Plus className="w-4 h-4" /> Add amenity
+            </button>
+          )}
+        </Field>
+      </div>
+
       {error && <p className="text-sm text-rose-600 mt-4">{error}</p>}
 
-      <PillButton onClick={onGenerate} variant="accent" className="mt-8">
-        <Sparkles className="w-4 h-4" /> Generate listing
+      <PillButton onClick={onContinue} variant="accent" className="mt-8">
+        Continue to review
       </PillButton>
     </div>
   );
