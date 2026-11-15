@@ -8,14 +8,15 @@ import ListingsPage from "./pages/ListingsPage";
 import WizardPage from "./pages/WizardPage";
 import LoginPage from "./pages/Login";
 import { SF } from "./lib/constants";
-import { createListing } from "./lib/listings";
+import { createListing, updateListing } from "./lib/listings";
 
 function AdminShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
 
-  async function handlePublish(listingData) {
-    await createListing(listingData);
+  async function handlePublish(listingData, id) {
+    if (id) await updateListing(id, listingData);
+    else await createListing(listingData);
     navigate("/listings");
   }
 
@@ -32,6 +33,7 @@ function AdminShell() {
             <Route path="/" element={<Navigate to="/listings" replace />} />
             <Route path="/listings" element={<ListingsPage onAdd={() => navigate("/wizard")} />} />
             <Route path="/wizard" element={<WizardPage onPublish={handlePublish} onCancel={() => navigate("/listings")} />} />
+            <Route path="/wizard/:id" element={<WizardPage onPublish={handlePublish} onCancel={() => navigate("/listings")} />} />
           </Routes>
         </div>
       </div>

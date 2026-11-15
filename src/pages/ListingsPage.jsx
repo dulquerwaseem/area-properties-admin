@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Plus, Search, Eye, Pencil, Trash2, Tag } from "lucide-react";
 import PillButton from "../components/PillButton";
 import StatCard from "../components/StatCard";
 import { formatPrice, formatDate } from "../lib/utils";
 import { getListings, deleteListing, markAsSold } from "../lib/listings";
 
+const PUBLIC_SITE_URL = "https://areaproperties.in";
+
 export default function ListingsPage({ onAdd }) {
+  const navigate = useNavigate();
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -109,8 +113,20 @@ export default function ListingsPage({ onAdd }) {
                 <td className="px-4 py-3 text-neutral-400 whitespace-nowrap">{formatDate(l.created_at)}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2 text-neutral-400">
-                    <button className="hover:text-neutral-900"><Eye className="w-4 h-4" /></button>
-                    <button className="hover:text-neutral-900"><Pencil className="w-4 h-4" /></button>
+                    <button
+                      onClick={() => window.open(`${PUBLIC_SITE_URL}/property/${l.slug}`, "_blank", "noopener,noreferrer")}
+                      title="View live listing"
+                      className="hover:text-neutral-900"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => navigate(`/wizard/${l.id}`)}
+                      title="Edit listing"
+                      className="hover:text-neutral-900"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
                     {l.sale_status !== "sold" && (
                       <button
                         onClick={() => handleMarkSold(l)}
