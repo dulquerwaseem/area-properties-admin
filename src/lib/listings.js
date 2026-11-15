@@ -52,3 +52,16 @@ export async function deleteListing(id) {
   const { error } = await supabase.from("listings").delete().eq("id", id);
   if (error) throw error;
 }
+
+export async function markAsSold(id, slug) {
+  if (slug) {
+    const { data: files, error: listError } = await supabase.storage.from("listing-media").list(slug);
+    if (listError) throw listError;
+    if (files && files.length > 0) {
+      const paths = files.map((f) => `${slug}/${f.name}`);
+      const { error: removeError } = await supabase.storage.from("listing-media").remove(paths);
+      if (removeError) throw removeError;
+    }
+  }
+  return updateListing(id, { sale_status: "sold", photos: [], videos: [] });
+}

@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
-import { Plus, Search, Eye, Pencil, Trash2 } from "lucide-react";
+import { Plus, Search, Eye, Pencil, Trash2, Tag } from "lucide-react";
 import PillButton from "../components/PillButton";
 import StatCard from "../components/StatCard";
 import { formatPrice, formatDate } from "../lib/utils";
-import { getListings, deleteListing } from "../lib/listings";
+import { getListings, deleteListing, markAsSold } from "../lib/listings";
 
 export default function ListingsPage({ onAdd }) {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [workingId, setWorkingId] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -28,6 +29,20 @@ export default function ListingsPage({ onAdd }) {
       setListings((prev) => prev.filter((l) => l.id !== id));
     } catch (err) {
       setError(err.message);
+    }
+  }
+
+  async function handleMarkSold(listing) {
+    if (!window.confirm("Mark this listing as sold? This permanently deletes all of its photos and videos and can't be undone.")) return;
+    setError("");
+    setWorkingId(listing.id);
+    try {
+      await markAsSold(listing.id, listing.slug);
+      setListings((prev) => prev.map((l) => (l.id === listing.id ? { ...l, sale_status: "sold", photos: [], videos: [] } : l)));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setWorkingId(null);
     }
   }
 
@@ -66,6 +81,7 @@ export default function ListingsPage({ onAdd }) {
               <th className="px-4 py-3 font-medium">Price</th>
               <th className="px-4 py-3 font-medium">Type</th>
               <th className="px-4 py-3 font-medium">Status</th>
+              <th className="px-4 py-3 font-medium">Sale</th>
               <th className="px-4 py-3 font-medium">Added</th>
               <th className="px-4 py-3 font-medium"></th>
             </tr>
@@ -85,11 +101,26 @@ export default function ListingsPage({ onAdd }) {
                     {l.status}
                   </span>
                 </td>
+                <td className="px-4 py-3">
+                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${l.sale_status === "sold" ? "bg-neutral-900 text-white" : "bg-blue-50 text-blue-600"}`}>
+                    {l.sale_status === "sold" ? "Sold" : "Active"}
+                  </span>
+                </td>
                 <td className="px-4 py-3 text-neutral-400 whitespace-nowrap">{formatDate(l.created_at)}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2 text-neutral-400">
                     <button className="hover:text-neutral-900"><Eye className="w-4 h-4" /></button>
                     <button className="hover:text-neutral-900"><Pencil className="w-4 h-4" /></button>
+                    {l.sale_status !== "sold" && (
+                      <button
+                        onClick={() => handleMarkSold(l)}
+                        disabled={workingId === l.id}
+                        title="Mark as sold"
+                        className="hover:text-neutral-900 disabled:opacity-50"
+                      >
+                        <Tag className="w-4 h-4" />
+                      </button>
+                    )}
                     <button onClick={() => handleDelete(l.id)} className="hover:text-rose-600"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 </td>
