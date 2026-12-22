@@ -1,0 +1,17 @@
+Options -Indexes
+DirectoryIndex index.html
+
+# Every admin address opens the app, also when it is opened directly or refreshed
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+  RewriteRule ^assets/ - [R=404,L]
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# Keep the admin out of Google
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>

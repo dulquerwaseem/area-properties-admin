@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import DetailsStep from "./wizard/DetailsStep";
 import ReviewStep from "./wizard/ReviewStep";
-import { SAMPLE_MEDIA } from "../lib/sampleMedia";
 import { uploadMedia, getListing } from "../lib/listings";
 import { buildSlug, sortMedia } from "../lib/utils";
 import { generateSeo } from "../lib/generateSeo";
@@ -44,7 +43,7 @@ export default function WizardPage({ onPublish, onCancel }) {
   const [loadingListing, setLoadingListing] = useState(!!listingId);
   const [loadError, setLoadError] = useState("");
   const [form, setForm] = useState(EMPTY_FORM);
-  const [media, setMedia] = useState(() => (listingId ? [] : sortMedia(SAMPLE_MEDIA)));
+  const [media, setMedia] = useState([]);
   const [phase, setPhase] = useState("");
   const [seo, setSeo] = useState(null);
   const showBhk = form.type === "Villa" || form.type === "Flat";

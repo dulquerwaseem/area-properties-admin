@@ -26,8 +26,10 @@ function loadImageElement(file) {
   });
 }
 
-export async function resizeImageToWebp(file, maxWidth = 1920, quality = 0.8) {
+// The website shows photos at up to about 1200 px, so bigger files would only slow the page down.
+export async function resizeImageToWebp(file, quality = 0.8) {
   const img = await loadImageElement(file);
+  const maxWidth = img.naturalHeight > img.naturalWidth ? 900 : 1200;
   const scale = Math.min(1, maxWidth / img.naturalWidth);
   const width = Math.round(img.naturalWidth * scale);
   const height = Math.round(img.naturalHeight * scale);
@@ -38,10 +40,13 @@ export async function resizeImageToWebp(file, maxWidth = 1920, quality = 0.8) {
   const ctx = canvas.getContext("2d");
   ctx.drawImage(img, 0, 0, width, height);
 
-  const blob = await new Promise((resolve, reject) => {
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Couldn't encode image."))), "image/webp", quality);
+  const encode = (type) => new Promise((resolve, reject) => {
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Couldn't encode image."))), type, quality);
   });
+  let blob = await encode("image/webp");
+  // Safari and iPhones can't make WebP and hand back a huge PNG instead
+  if (blob.type !== "image/webp") blob = await encode("image/jpeg");
 
-  const name = file.name.replace(/\.[^.]+$/, "") + ".webp";
-  return new File([blob], name, { type: "image/webp" });
+  const ext = blob.type === "image/webp" ? ".webp" : ".jpg";
+  return new File([blob], file.name.replace(/\.[^.]+$/, "") + ext, { type: blob.type });
 }
