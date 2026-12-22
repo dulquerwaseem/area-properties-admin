@@ -40,7 +40,7 @@ export async function createListing(data) {
 export async function updateListing(id, data) {
   const { data: row, error } = await supabase
     .from("listings")
-    .update(data)
+    .update({ ...data, updated_at: new Date().toISOString() })
     .eq("id", id)
     .select()
     .single();
