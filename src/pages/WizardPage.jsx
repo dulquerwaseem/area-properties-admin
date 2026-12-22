@@ -27,10 +27,15 @@ const EMPTY_FORM = {
   facing: "East",
   size: "",
   price: "",
-  approval: "BDA Approved",
+  approval: "BDA Site",
   project: "",
   amenities: [{ icon: "", name: "", distance: "" }],
 };
+
+// We always say "BDA Site". Listings saved earlier may still hold the old "BDA Approved" / "BDA Allotted".
+function approvalLabel(saved) {
+  return !saved || saved === "BDA Approved" || saved === "BDA Allotted" ? "BDA Site" : saved;
+}
 
 export default function WizardPage({ onPublish, onCancel }) {
   const { id: listingId } = useParams();
@@ -62,10 +67,10 @@ export default function WizardPage({ onPublish, onCancel }) {
           facing: row.facing || "East",
           size: row.area_sqft ? String(row.area_sqft) : "",
           price: row.price_amount ? String(row.price_amount) : "",
-          approval: row.approval || "BDA Approved",
+          approval: approvalLabel(row.approval),
           project: row.project || "",
           amenities: row.amenities?.length
-            ? row.amenities.map((a) => ({ icon: a.type || "", name: a.name || "", distance: a.distance || "" }))
+            ? row.amenities.map((a) => ({ icon: a.icon || a.type || "", name: a.name || "", distance: a.distance || "" }))
             : [{ icon: "", name: "", distance: "" }],
         }));
         const photoMedia = mediaFromUrls(row.photos, "image");

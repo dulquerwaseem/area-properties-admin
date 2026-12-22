@@ -48,7 +48,7 @@ export default function DetailsStep({ form, setForm, media, setMedia, onContinue
         <input
           value={form.headline}
           onChange={(e) => update("headline", e.target.value)}
-          placeholder="e.g. 30x40 BDA approved corner site in Yelahanka New Town"
+          placeholder="e.g. 30x40 BDA corner site in Yelahanka New Town"
           className={inputCls}
         />
       </Field>
@@ -146,7 +146,7 @@ export default function DetailsStep({ form, setForm, media, setMedia, onContinue
       <div className="grid grid-cols-2 gap-4 mt-4">
         <Field label="Approval / authority">
           <select value={form.approval} onChange={(e) => update("approval", e.target.value)} className={inputCls}>
-            {["BDA Approved", "BDA Allotted", "BMRDA Approved", "BBMP Khata", "BBMP A Khata"].map((a) => <option key={a}>{a}</option>)}
+            {["BDA Site", "BMRDA Approved", "BBMP Khata", "BBMP A Khata"].map((a) => <option key={a}>{a}</option>)}
           </select>
         </Field>
         <Field label="Project / layout (optional)">
