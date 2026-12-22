@@ -1,7 +1,6 @@
 import { Building2, Plus, LogOut } from "lucide-react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import Logo from "./Logo";
-import { supabase } from "../lib/supabase";
 import { useSession } from "../lib/useSession";
 import { GRADIENT } from "../lib/constants";
 
@@ -29,8 +28,9 @@ export default function Sidebar({ mobileOpen, setMobileOpen }) {
             <NavLink
               key={it.to}
               to={it.to}
+              end
               onClick={() => setMobileOpen(false)}
-              className={({ isActive }) => `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${isActive ? "bg-neutral-900 text-white" : "text-neutral-600 hover:bg-neutral-100"}`}
+              className={({ isActive }) => `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${isActive ? "bg-blue-50 text-blue-700" : "text-neutral-600 hover:bg-neutral-100"}`}
             >
               <it.icon className="w-4 h-4" />
               {it.label}
@@ -43,13 +43,15 @@ export default function Sidebar({ mobileOpen, setMobileOpen }) {
             <div className="text-sm font-medium text-neutral-900 truncate">{email || "Admin"}</div>
             <div className="text-xs text-neutral-400">Admin</div>
           </div>
-          <button
-            onClick={() => supabase.auth.signOut()}
+          <Link
+            to="/logout"
+            onClick={() => setMobileOpen(false)}
             title="Log out"
-            className="p-2 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 shrink-0"
+            aria-label="Log out"
+            className="p-3 rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 shrink-0"
           >
             <LogOut className="w-4 h-4" />
-          </button>
+          </Link>
         </div>
       </aside>
     </>

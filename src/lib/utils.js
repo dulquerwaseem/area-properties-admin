@@ -7,6 +7,25 @@ export function formatPrice(v) {
   if (v >= 100000) { const l = v / 100000; return `₹${l % 1 === 0 ? l.toFixed(0) : l.toFixed(1)} L`; }
   return `₹${v.toLocaleString("en-IN")}`;
 }
+// Same rule as the website: a plot is shown by its price per sq.ft, everything else by its total.
+export function isRateType(type) {
+  return type === "Plot";
+}
+export function formatRate(price, size) {
+  return size > 0 ? `₹${Math.round(price / size).toLocaleString("en-IN")}/sq.ft` : "";
+}
+// The price per sq.ft and the total follow each other: whichever was typed last leads.
+export function linkPrices(form) {
+  const size = Number(form.size);
+  if (form.priceFrom === "rate") {
+    const total = Math.round(Number(form.rate) * size);
+    return { ...form, price: total > 0 ? String(total) : "" };
+  }
+  return { ...form, rate: size > 0 && Number(form.price) > 0 ? rateFor(form.price, size) : "" };
+}
+export function rateFor(price, size) {
+  return String(Number((Number(price) / Number(size)).toFixed(2)));
+}
 export function buildSlug(title) {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
@@ -23,6 +42,23 @@ function loadImageElement(file) {
     img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Couldn't read image file.")); };
     img.src = url;
+  });
+}
+
+// Photos and videos load on the buyer's phone, so a big video makes the page slow.
+export const MAX_VIDEO_MB = 25;
+
+export function canPlayVideo(file) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    const finish = (ok) => { clearTimeout(timer); URL.revokeObjectURL(url); resolve(ok); };
+    const timer = setTimeout(() => finish(true), 5000); // no answer: give it the benefit of the doubt
+    video.preload = "metadata";
+    video.muted = true;
+    video.onloadedmetadata = () => finish(video.videoWidth > 0);
+    video.onerror = () => finish(false);
+    video.src = url;
   });
 }
 
