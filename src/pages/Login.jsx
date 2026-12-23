@@ -5,6 +5,7 @@ import { useSession } from "../lib/useSession";
 import { SF } from "../lib/constants";
 import { inputCls } from "../lib/inputCls";
 import Logo from "../components/Logo";
+import Splash from "../components/Splash";
 import Field from "../components/Field";
 import PillButton from "../components/PillButton";
 
@@ -16,11 +17,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   if (session === undefined) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-sm text-neutral-400">
-        Loading…
-      </div>
-    );
+    return <Splash />;
   }
 
   if (session) {

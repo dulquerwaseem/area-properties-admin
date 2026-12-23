@@ -11,6 +11,7 @@ import { formatPrice, formatRate, formatDate, isRateType } from "../lib/utils";
 import { getListings, deleteListing, markAsSold, allMedia } from "../lib/listings";
 import { getVisits } from "../lib/visits";
 import { propertyUrl } from "../lib/share";
+import { hasNewVersion, useReturn } from "../lib/useReturn";
 
 function countMedia(l) {
   const photos = l.photos?.length || 0;
@@ -119,6 +120,13 @@ export default function ListingsPage() {
   const [days, setDays] = useState(7);
   const [visits, setVisits] = useState(null);
   const [visitsError, setVisitsError] = useState(false);
+  const [round, setRound] = useState(0); // goes up to load everything again
+
+  useReturn(useCallback(async () => {
+    const busy = document.querySelector("[role=dialog], dialog[open]");
+    if (!busy && (await hasNewVersion())) window.location.reload();
+    else setRound((n) => n + 1);
+  }, []));
 
   useEffect(() => {
     if (location.state?.notice) navigate(".", { replace: true, state: null }); // shown once, not again after a refresh
@@ -131,7 +139,7 @@ export default function ListingsPage() {
       .catch((err) => { if (active) setError(err.message); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [round]);
 
   useEffect(() => {
     let active = true;
@@ -139,7 +147,7 @@ export default function ListingsPage() {
       .then((data) => { if (active) { setVisits(data); setVisitsError(false); } })
       .catch(() => { if (active) { setVisits(null); setVisitsError(true); } });
     return () => { active = false; };
-  }, [days]);
+  }, [days, round]);
 
   async function handleConfirmed() {
     const { action, listing } = asking;

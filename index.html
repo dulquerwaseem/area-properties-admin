@@ -2,12 +2,21 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/src/assets/logo.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Area Properties Admin</title>
+    <link rel="icon" type="image/png" href="/icon-192.png" />
+    <!-- Add to Home Screen: the icon, the name under it, and opening without the browser's bars -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Area Admin" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown until the app has started; same look as src/components/Splash.jsx -->
+    <div id="root"><div style="min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center"><img src="/src/assets/logo.svg" alt="Loading Area Properties" style="height: 48px" /></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

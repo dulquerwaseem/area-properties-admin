@@ -1,15 +1,12 @@
 import { Navigate } from "react-router-dom";
 import { useSession } from "../lib/useSession";
+import Splash from "./Splash";
 
 export default function RequireAuth({ children }) {
   const session = useSession();
 
   if (session === undefined) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-sm text-neutral-400">
-        Loading…
-      </div>
-    );
+    return <Splash />;
   }
 
   if (!session) {

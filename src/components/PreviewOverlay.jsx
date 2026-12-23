@@ -27,8 +27,8 @@ export default function PreviewOverlay({ listing, onClose }) {
   }, [listing, onClose]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Preview" className="fixed inset-0 z-[60] flex flex-col bg-white">
-      <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-neutral-200 bg-blue-50">
+    <div role="dialog" aria-modal="true" aria-label="Preview" className="fixed inset-0 z-[60] flex flex-col bg-white pb-[env(safe-area-inset-bottom)]">
+      <div className="flex items-center justify-between gap-3 px-4 py-2 pt-[calc(0.5rem+env(safe-area-inset-top))] border-b border-neutral-200 bg-blue-50">
         <p className="text-sm text-blue-900"><span className="font-semibold">Preview.</span> Only you can see this.</p>
         <button autoFocus onClick={onClose} className="inline-flex items-center gap-1.5 min-h-11 px-3 text-sm font-medium text-blue-900">
           <X className="w-4 h-4" /> Close

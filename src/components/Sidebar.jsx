@@ -19,7 +19,7 @@ export default function Sidebar({ mobileOpen, setMobileOpen }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-40 md:hidden" style={{ backgroundColor: "rgba(0,0,0,0.3)" }} onClick={() => setMobileOpen(false)} />
       )}
-      <aside className={`fixed md:sticky top-0 left-0 h-screen w-60 bg-white border-r border-neutral-100 z-50 flex flex-col transition-transform md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`fixed md:sticky top-0 left-0 h-dvh pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] w-60 bg-white border-r border-neutral-100 z-50 flex flex-col transition-transform md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="h-16 flex items-center px-5">
           <Logo />
         </div>

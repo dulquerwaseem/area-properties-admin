@@ -29,11 +29,11 @@ function AdminShell() {
     <div style={{ fontFamily: SF }} className="min-h-screen bg-white text-neutral-900 md:flex">
       <Sidebar mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
       <div className="flex-1 min-w-0">
-        <div className="md:hidden h-14 flex items-center px-4 border-b border-neutral-100 sticky top-0 bg-white z-30">
+        <div className="md:hidden h-[calc(3.5rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] flex items-center px-4 border-b border-neutral-100 sticky top-0 bg-white z-30">
           <button onClick={() => setMobileOpen(true)} aria-label="Open menu" className="p-3 -ml-3 text-neutral-700"><Menu className="w-5 h-5" /></button>
           <div className="ml-2"><Logo small /></div>
         </div>
-        <div className="p-5 sm:p-8 max-w-6xl">
+        <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-8 max-w-6xl">
           <Routes>
             <Route path="/" element={<Navigate to="/listings" replace />} />
             <Route path="/listings" element={<ListingsPage />} />
