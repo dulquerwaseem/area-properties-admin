@@ -14,4 +14,8 @@ DirectoryIndex index.html
 # Keep the admin out of Google
 <IfModule mod_headers.c>
   Header set X-Robots-Tag "noindex, nofollow"
+  # Always ask for the newest version, so an update shows at once
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
 </IfModule>
