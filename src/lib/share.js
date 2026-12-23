@@ -13,22 +13,30 @@ export function sharePhotoUrl(l) {
   return id ? `${PUBLIC_SITE_URL}/media/share-${id}.jpg` : null;
 }
 
+// Up to three places, of different kinds where possible: metro, mall and school say more than two metros.
+function nearbyPlaces(amenities) {
+  const places = (amenities || []).filter((a) => a?.name);
+  const firstOfKind = places.filter((a, i) => places.findIndex((b) => b.icon === a.icon) === i);
+  const chosen = [...new Set([...firstOfKind, ...places])].slice(0, 3);
+  return places.filter((a) => chosen.includes(a)).map((a) => `• ${[a.name, a.distance].filter(Boolean).join(", ")}`);
+}
+
 export function shareMessage(l) {
   const rate = isRateType(l.property_type) && formatRate(l.price_amount, l.area_sqft).replace("/sq.ft", " per sq.ft");
-  const nearby = l.amenities?.[0];
+  const nearby = nearbyPlaces(l.amenities);
   const details = [
     l.bhk && `${l.bhk} BHK`,
     l.area_sqft > 0 && `Size: ${Number(l.area_sqft).toLocaleString("en-IN")} sq.ft`,
     l.facing && `Facing: ${l.facing}`,
     `Price: ${rate || formatPrice(l.price_amount)}`,
-    nearby?.name && `Nearby: ${[nearby.name, nearby.distance].filter(Boolean).join(", ")}`,
   ].filter(Boolean);
   return [
     "Hi, this is from Area Properties. Here are the property details:",
     [`*${l.title.trim()}*`, ...details].join("\n"),
+    nearby.length > 0 && ["Nearby:", ...nearby].join("\n"),
     `Photos and videos:\n${propertyUrl(l)}`,
-    "Shall I arrange a site visit? Tell me a day and time that suits you.",
-  ].join("\n\n");
+    "One visit will tell you more than any photo.\nWhich day suits you? Reply here, or just call me and I'll show you the property.",
+  ].filter(Boolean).join("\n\n");
 }
 
 // "" = pick the chat in WhatsApp, null = not a phone number
